@@ -108,12 +108,11 @@ plugins/pstack/
   hooks.json                      Antigravity SessionStart hook declaration
   hooks/                          SessionStart shell script, AWK formatter, and mandate
   skills/                         Shared skills, references, and scripts
-  agents/                         Plugin subagent definitions
 tools/                            Generation and validation scripts
 tests/                            Repository checks
 ```
 
-Skills-only installs use `plugins/pstack/skills/`. Agent references and license files are included under `poteto-mode/references/`.
+Skills-only installs use `plugins/pstack/skills/`. License files are included under `poteto-mode/references/licenses/`.
 
 ### Generated files and checks
 
@@ -133,6 +132,6 @@ CI also checks shell scripts, workflows, Markdown, relative links, and the bundl
 
 ### Fork scope and attribution
 
-`pstack-antigravity` is an Antigravity-only hard fork of [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) (forked from `0.9.145`, which tracked upstream `cursor/plugins/pstack` at `0b46ec3` / v0.15.46 and `cursor/plugins/thermos` at `118e73b` / 1.0.0). It preserves the skills tree (including six `cursor-team-kit` skills, three `thermos` skills with two review subagents, and `babysit`), the Antigravity manifest, hooks, and tool mapping, and removes all other runtime targets and upstream sync tooling.
+`pstack-antigravity` is an Antigravity-only hard fork of [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) (forked from `0.9.145`, which tracked upstream `cursor/plugins/pstack` at `0b46ec3` / v0.15.46 and `cursor/plugins/thermos` at `118e73b` / 1.0.0). It preserves the skills tree (including six `cursor-team-kit` skills, three `thermos` skills, and `babysit`), the Antigravity manifest, hooks, and tool mapping, and removes custom plugin agents and all other runtime targets and upstream sync tooling.
 
 See the [license summary](../README.md#license) for licenses and attribution. [NOTICE.md](../NOTICE.md) and [NOTICE-skills.md](../NOTICE-skills.md) record full provenance.

@@ -8,11 +8,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { agentSkills, pluginAgentPaths, validatePluginLayout } from "../tools/generate.mjs";
-
-const shippedAgents = pluginAgentPaths(fileURLToPath(new URL("../plugins/pstack", import.meta.url))).map((p) =>
-  basename(p, ".md"),
-);
+import { agentSkills, validatePluginLayout } from "../tools/generate.mjs";
 
 function skill(root, name, front, body = "body\n") {
   mkdirSync(join(root, "skills", name), { recursive: true });
@@ -56,6 +52,11 @@ describe("static plugin invariants", () => {
     expect(() => check(root)).toThrow("plugins/pstack/commands/ exists");
   });
 
+  test("an agents/ directory fails", () => {
+    const root = plugin((r) => agent(r, "poteto-agent"));
+    expect(() => check(root)).toThrow("plugins/pstack/agents/ exists");
+  });
+
   test("disable-model-invocation on a skill fails and names the file", () => {
     const root = plugin((r) => skill(r, "flagged", "disable-model-invocation: true\n"));
     expect(() => check(root)).toThrow(/skills\/flagged\/SKILL\.md: disable-model-invocation: true breaks/);
@@ -69,71 +70,6 @@ describe("static plugin invariants", () => {
   test("a principle leaf carrying disable-model-invocation fails", () => {
     const root = plugin((r) => skill(r, "principle-dead", "user-invocable: false\ndisable-model-invocation: true\n"));
     expect(() => check(root)).toThrow(/principle-dead\/SKILL\.md: disable-model-invocation/);
-  });
-
-  test("a skill dispatching a plugin agent by its bare name fails and names the site", () => {
-    const root = plugin((r) => {
-      agent(r, "poteto-agent");
-      skill(r, "caller", "", 'Spawn with `subagent_type: "poteto-agent"`.\n');
-    });
-    expect(() => check(root)).toThrow(
-      'skills/caller/SKILL.md:6: subagent_type: "poteto-agent" (use "pstack:poteto-agent")',
-    );
-  });
-
-  test.each([
-    "subagent_type: poteto-agent",
-    "subagent_type: 'poteto-agent'",
-    "subagent_type: `poteto-agent`",
-    'subagent_type:"poteto-agent"',
-    '"subagent_type": "poteto-agent"',
-  ])("a bare dispatch spelled %s fails and names the site", (line) => {
-    const root = plugin((r) => {
-      agent(r, "poteto-agent");
-      skill(r, "caller", "", `Spawn with ${line}.\n`);
-    });
-    expect(() => check(root)).toThrow('skills/caller/SKILL.md:6: subagent_type: "poteto-agent" (use "pstack:poteto-agent")');
-  });
-
-  test.each([
-    "- `subagent_type`: `NAME`",
-    'Agent(subagent_type="NAME", prompt=...)',
-    "**subagent_type**: NAME",
-    '{\\"subagent_type\\": \\"NAME\\"}',
-    "'subagent_type': 'NAME'",
-    '"subagent_type" : "NAME"',
-    "subagent_type: **NAME**",
-    'Use\\nsubagent_type: "NAME"',
-    '"prompt": "Dispatch:\\nsubagent_type: \\"NAME\\""',
-  ])("a bare dispatch spelled %s fails for every shipped agent", (spelling) => {
-    expect(shippedAgents.length).toBeGreaterThan(0);
-    const root = plugin((r) => shippedAgents.forEach((name) => agent(r, name)));
-    for (const name of shippedAgents) {
-      skill(root, "caller", "", `${spelling.replace("NAME", name)}\n`);
-      expect(() => check(root)).toThrow(`skills/caller/SKILL.md:6: subagent_type: "${name}" (use "pstack:${name}")`);
-    }
-  });
-
-  test.each([
-    'subagent_type: "pstack:poteto-agent"',
-    "subagent_type: pstack:poteto-agent",
-    "subagent_type: `pstack:poteto-agent`",
-    'subagent_type: "poteto-agent-extra"',
-    "subagent_type: poteto-agent_v2",
-    "subagent_type: poteto-agent.local",
-    "subagent_type: poteto-agentX",
-    "subagent_type: poteto-agent.2",
-    "subagent_type: poteto-agent-extra_v2",
-    "subagent_type: poteto-agent-extra.local",
-    "my_subagent_type: poteto-agent",
-    "my\\_subagent_type: poteto-agent",
-    "presubagent_type: poteto-agent",
-  ])("a namespaced, longer, or differently keyed dispatch %s passes", (line) => {
-    const root = plugin((r) => {
-      agent(r, "poteto-agent");
-      skill(r, "caller", "", `Spawn with ${line}.\n`);
-    });
-    expect(() => check(root)).not.toThrow();
   });
 
   test("an unresolved sync conflict in any plugin file fails and names each marker line", () => {

@@ -7,7 +7,7 @@ Tell `poteto-mode` your goal and it invokes the workflow that fits: reproduce an
 ## What it contains
 
 - **Skills**: Markdown instructions the agent reads (`plugins/pstack/skills/`).
-- **Agents**: `poteto-agent`, `comment-sicko`, `thermo-nuclear-review-subagent`, and `thermo-nuclear-code-quality-review-subagent`.
+- **Subagents**: Uses Antigravity's built-in `self` and `research` subagents (no custom plugin agents, avoiding 4x custom-agent billing).
 - **SessionStart hook**: `hooks.json` -> `hooks/session-start.sh` injects the Antigravity poteto-mode routing mandate unless `~/.gemini/config/pstack-models.md` sets `session hook: off`.
 - **Local scripts**: Utilities for watching and shipping pull requests, orchestrating multi-phase plans, statechart verification, and auditing worktrees.
 

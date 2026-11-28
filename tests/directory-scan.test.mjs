@@ -8,7 +8,7 @@
 // once these files held neither shape, so each stays that way.
 import { describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -83,7 +83,9 @@ describe("each file the scan verified", () => {
 // 512 pixels and 192,542 bytes, so the screen trips on the volume of image
 // bytes. A PNG stays within the size a scan has passed.
 const shipped = (pattern) =>
-  execFileSync("git", ["ls-files", pattern], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+  execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", pattern], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((file) => file && existsSync(join(root, file)));
 const CODE_EVAL = /`#?eval`/;
 const PNG_BYTE_CEILING = 200_000;
 

@@ -33,7 +33,8 @@
 
 - Removed all non-Antigravity runtime bundles, tool mappings, hooks, and tests (Claude Code, Codex, Pi, GitHub Copilot, Muse, MiniMax Code, OMP, Kimi Code CLI, Grok Build, DeepSeek Harness, and OpenCode 2).
 - Removed upstream sync machinery (`tools/sync.mjs`, `tools/forks.json`, `tools/upstream.json`, `tools/substitutions.json`).
-- Retained the Antigravity native plugin manifest (`plugins/pstack/.antigravity-plugin/plugin.json`), `SessionStart` hook (`plugins/pstack/hooks.json`, `plugins/pstack/hooks/session-start.sh`, `plugins/pstack/hooks/session-start-agy.md`), Antigravity tool mapping (`plugins/pstack/skills/poteto-mode/references/agy-tools.md`), skills tree, agents, and `watch-pr` / `statechart` scripts.
+- Removed custom plugin agent files (`plugins/pstack/agents/`) to avoid Antigravity 4x custom-agent billing, moving `comment-sicko` into `plugins/pstack/skills/no-comments/references/comment-sicko.md` and routing subagents through Antigravity's built-in `self` and `research` types.
+- Retained the Antigravity native plugin manifest (`plugins/pstack/.antigravity-plugin/plugin.json`), `SessionStart` hook (`plugins/pstack/hooks.json`, `plugins/pstack/hooks/session-start.sh`, `plugins/pstack/hooks/session-start-agy.md`), Antigravity tool mapping (`plugins/pstack/skills/poteto-mode/references/agy-tools.md`), skills tree, and `watch-pr` / `statechart` scripts.
 - Reset `VERSION` to `0.1.0` with a new [`CHANGES.md`](CHANGES.md).
 
 `LICENSE-cursor-team-kit` and `LICENSE-thermos` are copied verbatim from upstream `cursor-team-kit` and `thermos`.

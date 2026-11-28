@@ -19,9 +19,9 @@ The generator writes `VERSION` into `package.json` and `plugins/pstack/.antigrav
 The generator rejects missing Markdown links, links outside the skills tree, and instructions to open unreachable files. It checks for stray model names, requires a matching `CHANGES.md` heading, and validates the Antigravity manifest and hook script (`plugins/pstack/hooks.json` and `plugins/pstack/hooks/session-start.sh`). It also enforces these rules:
 
 - No `commands/` directory.
+- No `agents/` directory (custom agents bill at 4x on Antigravity; put rubrics in skills and dispatch built-in `self` / `research` subagents instead).
 - No `disable-model-invocation` on a skill.
 - Every `principle-*` leaf sets `user-invocable: false`.
-- Plugin agents use their namespaced `pstack:<name>` names.
 
 CI runs `bun tools/generate.mjs --check`, which writes nothing and fails naming each generated file that is stale, missing, or orphaned, so commit the generator's output. Run the same command locally to preview CI. `.pre-commit-config.yaml` runs the same command before each commit once you run `prek install` (or `pre-commit install`) in your clone.
 

@@ -23,7 +23,6 @@ mappingCoverage(agy, [
   ["the `Agent` tool", "the `Agent`/`Task` tool"],
   ["plugin-dev", "`plugin-dev:skill-development`"],
   ["CLAUDE.md", "`CLAUDE.md`"],
-  ["pstack:poteto-agent", "`pstack:poteto-agent`"],
   ["general-purpose", "`general-purpose`"],
   ["isolation: \"worktree\"", "`isolation: \"worktree\"`"],
   [".claude/skills", "`.claude/skills/`"],
@@ -58,8 +57,11 @@ describe("agy-tools.md Model names", () => {
 });
 
 describe("agy-tools.md Subagent policy", () => {
-  test("routes writing subagents to TypeName self, since the plugin's agent files load read-only", () => {
+  test("routes subagents to built-in self and research types with no custom plugin agents", () => {
     const lines = mapping.split("\n");
-    expect(lines.slice(...section("Subagent policy")(lines)).join("\n")).toContain('`TypeName: "self"`');
+    const policy = lines.slice(...section("Subagent policy")(lines)).join("\n");
+    expect(policy).toContain('`TypeName: "self"`');
+    expect(policy).toContain('`TypeName: "research"`');
+    expect(policy).toContain("no custom plugin agents");
   });
 });

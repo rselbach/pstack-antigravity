@@ -153,12 +153,12 @@ const rules = [
   },
   {
     source: "backnotprop/pstack#14 an outside rule nobody can check is held, not deleted",
-    file: "poteto-mode/references/agents/comment-sicko.md",
+    file: "no-comments/references/comment-sicko.md",
     phrase: "the comment stays put as a `HOLD`, the one case where doubt is not meat",
   },
   {
     source: "backnotprop/pstack#14 a kill of an outside rule cites its evidence",
-    file: "poteto-mode/references/agents/comment-sicko.md",
+    file: "no-comments/references/comment-sicko.md",
     phrase: "dies, and the kill cites the page or file",
   },
   {

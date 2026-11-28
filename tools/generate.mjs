@@ -16,9 +16,8 @@
 //   the Per-skill notes table in poteto-mode/references/agy-tools.md
 //     -> the Antigravity preamble under the first heading of each listed skill's SKILL.md
 //   DRIVER_PLAYBOOKS -> the driver-skill line under each playbook's first heading
-//   plugins/pstack/agents/comment-sicko.md, LICENSE, LICENSE-cursor-team-kit,
-//   and NOTICE-skills.md
-//     -> portable copies under poteto-mode/references/{agents,licenses}/
+//   LICENSE, LICENSE-cursor-team-kit, LICENSE-thermos, and NOTICE-skills.md
+//     -> portable copies under poteto-mode/references/licenses/
 //   No other model name (a claude-* ID or a backticked family name) may appear
 //   in skill prose; the scan below fails on strays.
 //
@@ -54,10 +53,6 @@ const VERSIONED_MANIFESTS = [
 ];
 
 export const PORTABLE_ASSETS = [
-  {
-    source: "plugins/pstack/agents/comment-sicko.md",
-    target: "poteto-mode/references/agents/comment-sicko.md",
-  },
   { source: "LICENSE", target: "poteto-mode/references/licenses/LICENSE" },
   {
     source: "LICENSE-cursor-team-kit",
@@ -70,7 +65,6 @@ export const PORTABLE_ASSETS = [
 // The generator removes every entry of these directories that no planned path
 // runs through, so no hand-written file may live in one.
 export const OWNED_DIRS = [
-  `${SKILLS}/poteto-mode/references/agents`,
   `${SKILLS}/poteto-mode/references/licenses`,
 ];
 
@@ -181,25 +175,8 @@ export function validatePluginLayout(pluginRoot) {
   if (existsSync(join(pluginRoot, "commands"))) {
     throw new Error(`${PLUGIN}/commands/ exists; remove it, since each skill already serves its own slash command and Claude Code would list a command beside it (CHANGES 0.9.13)`);
   }
-  // #58: a plugin's agents register under the plugin namespace, so a dispatch
-  // of the bare name errors at runtime with "Agent type 'x' not found".
-  const agents = pluginAgentPaths(pluginRoot).map((p) => basename(p, ".md"));
-  const bareDispatches = [];
-  for (const file of markdownFiles(join(pluginRoot, "skills"))) {
-    readFileSync(file, "utf8").split("\n").forEach((line, i) => {
-      // The key is a whole word, but a letter that a backslash escapes does
-      // not extend it: \b would reject the key after the n of a literal "\n".
-      // The text before the key is consumed, not asserted, because a leading
-      // lookbehind scanned a long line about nine times slower.
-      for (const [, name] of line.matchAll(/(?:^|\W|\\[a-z])subagent_type[\s\\"'`*]*[:=][\s\\"'`*]*([a-z0-9-]+)(?![\w-]|\.\w)/g)) {
-        if (agents.includes(name)) {
-          bareDispatches.push(`${repoRelative(pluginRoot, file)}:${i + 1}: subagent_type: "${name}" (use "pstack:${name}")`);
-        }
-      }
-    });
-  }
-  if (bareDispatches.length) {
-    throw new Error(`plugin agents are dispatched by their namespaced name:\n${bareDispatches.join("\n")}`);
+  if (existsSync(join(pluginRoot, "agents"))) {
+    throw new Error(`${PLUGIN}/agents/ exists; custom agents bill at 4x on Antigravity — put instructions in skills instead`);
   }
   // tools/sync.mjs writes an unresolved three-way merge with git's markers and
   // still advances the pin, so this check is what keeps it out of a release.
@@ -598,34 +575,6 @@ export function effortSection(levels, defaultEffort) {
   );
 }
 
-// Every agent file the plugin ships. Claude Code registers the agents/
-// directory by default, so plugin.json carries no "agents" list.
-export function pluginAgentPaths(pluginRoot) {
-  const dir = join(pluginRoot, "agents");
-  return existsSync(dir)
-    ? readdirSync(dir)
-        .filter((f) => f.endsWith(".md"))
-        .sort()
-        .map((f) => `./agents/${f}`)
-    : [];
-}
-
-// Claude Code's loader tolerates frontmatter that strict YAML rejects, so an
-// agent file can load locally and still be unreadable to another parser.
-function validateAgentFrontmatter(pluginRoot) {
-  const failures = pluginAgentPaths(pluginRoot).flatMap((path) => {
-    try {
-      const { data } = parseFrontmatter(readFileSync(join(pluginRoot, path), "utf8"));
-      if (!data?.name || !data?.description) return [`${path}: frontmatter needs a name and a description`];
-      const file = basename(path, ".md");
-      return data.name === file ? [] : [`${path}: frontmatter name "${data.name}" != file name "${file}"`];
-    } catch (err) {
-      return [`${path}: ${err.message}`];
-    }
-  });
-  if (failures.length) throw new Error(`agent frontmatter is not readable YAML:\n${failures.join("\n")}`);
-}
-
 function setupModelsSection(models) {
   return (
     "Stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`).\n\n" +
@@ -856,7 +805,6 @@ export function problems(root, models) {
   const checkExecutable = process.platform !== "win32";
   for (const packaged of packages) attempt(() => packaged.runtime.validate({ ...packaged, read, pathExists, statOf, checkExecutable, agentSkills: (dir) => agentSkills(join(root, dir)) }));
   attempt(() => validatePluginLayout(pluginRoot));
-  attempt(() => validateAgentFrontmatter(pluginRoot));
   return failures;
 }
 
@@ -883,7 +831,7 @@ function main() {
   if (pending?.length === 0) console.log(`ok: ${Object.keys(intended.files).length} generated files current`);
   for (const failure of failures) console.error(`FAIL: ${failure}`);
   if (failures.length) process.exit(1);
-  console.log("ok: skill links, prose paths, model slugs, runtime packaging, plugin layout, agent frontmatter, and hooks pass their checks");
+  console.log("ok: skill links, prose paths, model slugs, runtime packaging, and plugin layout pass their checks");
 }
 
 // Guarded so importing the generator's validation and rendering functions does

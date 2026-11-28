@@ -523,7 +523,7 @@ describe("plan, changes, apply", () => {
   const snapshot = (dir) => Object.fromEntries(walk(dir).map((path) => [path, readFileSync(path, "utf8")]));
   const quiet = { log: () => {} };
   const PLANNED = "plugins/pstack/skills/poteto-mode/references/licenses/LICENSE";
-  const STRAY = "plugins/pstack/skills/poteto-mode/references/agents/stray.md";
+  const STRAY = "plugins/pstack/skills/poteto-mode/references/licenses/stray.md";
 
   test("the working tree is what the plan says", () => {
     expect(changes(repoRoot, plan(repoRoot))).toEqual([]);
@@ -670,8 +670,8 @@ describe("plan, changes, apply", () => {
       ],
       [
         OWNED_DIRS,
-        "plugins/pstack/skills/poteto-mode/references/agents/nested",
-        "generator-owned directory plugins/pstack/skills/poteto-mode/references/agents/nested is nested inside plugins/pstack/skills/poteto-mode/references/agents",
+        "plugins/pstack/skills/poteto-mode/references/licenses/nested",
+        "generator-owned directory plugins/pstack/skills/poteto-mode/references/licenses/nested is nested inside plugins/pstack/skills/poteto-mode/references/licenses",
       ],
     ];
     for (const [list, entry, message] of cases) {
@@ -771,12 +771,12 @@ describe("plan, changes, apply", () => {
     const root = repoCopy();
     append(root, ...STRAY_SLUG);
     append(root, "plugins/pstack/skills/deslop/SKILL.md", "\n[gone](missing.md)\n");
-    append(root, "plugins/pstack/skills/unslop/SKILL.md", '\nsubagent_type: "poteto-agent"\n');
+    mkdirSync(join(root, "plugins/pstack/agents"), { recursive: true });
     const failures = problems(root);
     expect(failures).toEqual([
       expect.stringContaining("plugins/pstack/skills/tdd/SKILL.md:"),
       "invalid local markdown links:\ndeslop/SKILL.md -> missing.md (missing)",
-      expect.stringContaining("skills/unslop/SKILL.md:"),
+      expect.stringContaining("plugins/pstack/agents/ exists"),
     ]);
     const check = generate(root, "--check");
     expect(check.status).toBe(1);
@@ -798,11 +798,11 @@ describe("plan, changes, apply", () => {
 
   test("a write run regenerates before it validates, so a slug left only in a stale copy passes", () => {
     const root = repoCopy();
-    const copy = "plugins/pstack/skills/poteto-mode/references/agents/comment-sicko.md";
+    const copy = "plugins/pstack/skills/poteto-mode/references/licenses/NOTICE.md";
     append(root, copy, "\nUse claude-opus-99 here.\n");
     expect(generate(root).status).toBe(0);
     expect(readFileSync(join(root, copy), "utf8")).toBe(
-      readFileSync(join(root, "plugins/pstack/agents/comment-sicko.md"), "utf8"),
+      readFileSync(join(root, "NOTICE-skills.md"), "utf8"),
     );
   });
 
@@ -818,27 +818,6 @@ describe("plan, changes, apply", () => {
     expect(check.stderr).toContain(`FAIL: ${PLANNED} is a symlink; the generator never writes through one\n`);
     expect(check.stderr).toContain("FAIL: model names outside generator-owned regions");
     expect(readFileSync(outside, "utf8")).toBe("original");
-  });
-
-  test("problems reports an agent whose frontmatter strict YAML cannot read", () => {
-    const root = repoCopy();
-    const agent = "plugins/pstack/agents/comment-sicko.md";
-    writeFileSync(
-      join(root, agent),
-      readFileSync(join(root, agent), "utf8").replace(/^description: .*$/m, "description: `backticked` first"),
-    );
-    expect(problems(root)).toEqual([
-      expect.stringMatching(/^agent frontmatter is not readable YAML:\n\.\/agents\/comment-sicko\.md: /),
-    ]);
-  });
-
-  test("problems reports an agent whose frontmatter name is not its file name", () => {
-    const root = repoCopy();
-    const agent = "plugins/pstack/agents/comment-sicko.md";
-    writeFileSync(join(root, agent), readFileSync(join(root, agent), "utf8").replace(/^name: .*$/m, "name: sicko"));
-    expect(problems(root)).toEqual([
-      expect.stringContaining('./agents/comment-sicko.md: frontmatter name "sicko" != file name "comment-sicko"'),
-    ]);
   });
 
   test("problems reports a malformed Antigravity manifest as one failure and still runs the other checks", () => {
