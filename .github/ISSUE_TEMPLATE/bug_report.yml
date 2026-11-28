@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in pstack-antigravity does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only the latest release receives fixes. Update pstack-antigravity and reproduce the bug there before you file it.
+
+        Write for a reader who has never seen your project. Use pstack's own skill, command, and file names, and leave out names that exist only in your repository.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I reproduced this on the [latest release](https://github.com/rselbach/pstack-antigravity/releases/latest).
+          required: true
+        - label: I searched [open and closed issues](https://github.com/rselbach/pstack-antigravity/issues?q=is%3Aissue) and [CHANGES.md](https://github.com/rselbach/pstack-antigravity/blob/main/CHANGES.md) and did not find this bug.
+          required: true
+  - type: input
+    id: pstack-version
+    attributes:
+      label: pstack-antigravity version
+      description: The release number, or the commit SHA if you run from a checkout.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Installation
+      options:
+        - Antigravity
+        - Skills-only symlink install
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: runtime-version
+    attributes:
+      label: Antigravity (agy) version and operating system
+      placeholder: "agy 1.5.0 on macOS 15.5"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: One or two plain sentences. Name the skill, hook, or script that misbehaved.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that start from a fresh session. Give each command as you typed it.
+      placeholder: |
+        1. agy plugin install ./plugins/pstack
+        2. Start a new session and type ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error or output you saw, pasted as text. Remove tokens and other secrets first.
+      render: text

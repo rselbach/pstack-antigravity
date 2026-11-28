@@ -1,0 +1,8 @@
+{
+  "name": "pstack",
+  "version": "0.1.0",
+  "description": "If you want to go fast, go deep first. pstack-antigravity helps you write less, higher-quality code with rigorous agent workflows on Antigravity. Hard fork of michael-denyer/pstack-claude; original pstack by Lauren Tan (poteto).",
+  "author": "Roberto Selbach",
+  "logo": "assets/pstack-icon.png",
+  "repository": "https://github.com/rselbach/pstack-antigravity"
+}

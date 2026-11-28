@@ -1,0 +1,29 @@
+{
+  "name": "pstack-antigravity",
+  "private": true,
+  "version": "0.1.0",
+  "description": "If you want to go fast, go deep first. pstack-antigravity is an Antigravity-focused hard fork of pstack-claude (Michael Denyer) and original pstack by Lauren Tan (poteto).",
+  "author": {
+    "name": "Roberto Selbach",
+    "url": "https://github.com/rselbach"
+  },
+  "homepage": "https://github.com/rselbach/pstack-antigravity",
+  "repository": "https://github.com/rselbach/pstack-antigravity",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "pstack-antigravity",
+    "antigravity",
+    "agy",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop",
+    "skills",
+    "tdd",
+    "code-review",
+    "parallel-agents"
+  ]
+}
