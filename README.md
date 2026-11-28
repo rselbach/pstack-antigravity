@@ -2,6 +2,8 @@
 
 An Antigravity-only hard fork of [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude), itself a port of Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) opinionated skill stack. It gives Antigravity (`agy`) rigorous workflows, subagent orchestration, review panels, and verification skills.
 
+The reason for this fork is the original fork used custom agents, which are billed at 4x the regular pricing.
+
 Tell `poteto-mode` your goal and it invokes the workflow that fits. It keeps your code concise, simple, and verified.
 
 For concurrency bugs and invariants that tests cannot reach, `/create-formal-verification-skill` picks the riskiest property in your code, verifies it with a tool that fits, and leaves a project skill the next agent reruns.
